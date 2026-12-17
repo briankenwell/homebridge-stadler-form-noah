@@ -6,10 +6,13 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-17
+
 ### Changed
 
 - The accessory's HomeKit firmware revision now comes from `package.json` instead of a hard-coded
   value, so it always matches the installed plugin version.
+- Refreshed dependencies and now develop and test against Homebridge 2.5.1.
 
 ### Fixed
 
@@ -17,7 +20,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- GitHub Actions CI that lints, builds and tests on Node 20, 22 and 24.
+- GitHub Actions CI that lints, builds and tests on Node 20, 22, 24 and 26.
 - This changelog.
 
 ## [0.1.6] - 2026-10-09
@@ -48,5 +51,6 @@ First public release on npm.
   30–80 % target humidity range cached from pre-release builds. If you ran a build from 0.1.2 or
   earlier, scenes and automations that reference the humidifier need to be re-created once.
 
-[Unreleased]: https://github.com/briankenwell/homebridge-stadler-form-noah/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/briankenwell/homebridge-stadler-form-noah/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.7
 [0.1.6]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.6
