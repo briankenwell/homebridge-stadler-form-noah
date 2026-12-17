@@ -10,8 +10,7 @@
       "name": {
         "title": "Platform Name",
         "type": "string",
-        "default": "Stadler Form Noah",
-        "required": true
+        "default": "Stadler Form Noah"
       },
       "devices": {
         "title": "Humidifiers",
@@ -24,20 +23,17 @@
               "title": "Name",
               "type": "string",
               "default": "Humidifier",
-              "required": true,
               "description": "Name shown in the Home app."
             },
             "id": {
               "title": "Tuya Device ID",
               "type": "string",
-              "required": true,
               "placeholder": "bf1234567890abcdef12",
               "description": "The device's Tuya ID (20-22 characters)."
             },
             "key": {
               "title": "Tuya Local Key",
               "type": "string",
-              "required": true,
               "placeholder": "0123456789abcdef",
               "description": "16-character local key. Changes if you re-pair the device in the Stadler Form / Smart Life app."
             },
@@ -136,10 +132,18 @@
               "default": false,
               "description": "Enable if the Filter Life shown in Home is the inverse of what the Stadler Form app shows (the device reports % consumed rather than % remaining)."
             }
-          }
+          },
+          "required": [
+            "name",
+            "id",
+            "key"
+          ]
         }
       }
-    }
+    },
+    "required": [
+      "name"
+    ]
   },
   "layout": [
     "name",

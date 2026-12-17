@@ -1,7 +1,7 @@
 {
   "name": "homebridge-stadler-form-noah",
   "displayName": "Stadler Form Noah",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Homebridge plugin that exposes the Stadler Form Noah / Noah Pro humidifier to Apple Home over the local Tuya LAN protocol.",
   "license": "MIT",
   "author": "Brian Kenwell",
@@ -26,7 +26,8 @@
     "noah",
     "humidifier",
     "tuya",
-    "homekit"
+    "homekit",
+    "supports-hap"
   ],
   "files": [
     "dist",

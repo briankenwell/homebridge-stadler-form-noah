@@ -6,6 +6,16 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-17
+
+### Fixed
+
+- `config.schema.json` now lists required fields in object-level `required` arrays instead of
+  `"required": true` on each field, so the schema is valid JSON Schema. The Homebridge UI form
+  still marks the same fields as required.
+- Added the `supports-hap` keyword to `package.json` to declare HomeKit (HAP) transport support,
+  as Homebridge plugin verification requires.
+
 ## [0.1.7] - 2026-12-17
 
 ### Changed
@@ -51,6 +61,7 @@ First public release on npm.
   30–80 % target humidity range cached from pre-release builds. If you ran a build from 0.1.2 or
   earlier, scenes and automations that reference the humidifier need to be re-created once.
 
-[Unreleased]: https://github.com/briankenwell/homebridge-stadler-form-noah/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/briankenwell/homebridge-stadler-form-noah/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.8
 [0.1.7]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.7
 [0.1.6]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.6
