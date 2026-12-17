@@ -50,6 +50,29 @@ export interface NoahPlatformConfig extends PlatformConfig {
   devices?: NoahDeviceConfig[];
 }
 
+/** Tuya local keys are always 16 characters; tuyapi throws on anything else. */
+export const LOCAL_KEY_LENGTH = 16;
+
+/**
+ * Checks the fields NoahDevice needs before it hands them to tuyapi, whose constructor throws
+ * on a bad key. Returns a reason the entry can't be used, or undefined when it looks valid.
+ */
+export function validateDeviceConfig(entry: Partial<NoahDeviceConfig> | null | undefined): string | undefined {
+  if (!entry || typeof entry !== 'object') {
+    return 'device entry is not an object';
+  }
+  if (typeof entry.id !== 'string' || !entry.id.trim()) {
+    return '"id" is missing';
+  }
+  if (typeof entry.key !== 'string' || !entry.key.trim()) {
+    return '"key" is missing';
+  }
+  if (entry.key.trim().length !== LOCAL_KEY_LENGTH) {
+    return `"key" must be exactly ${LOCAL_KEY_LENGTH} characters (got ${entry.key.trim().length})`;
+  }
+  return undefined;
+}
+
 export class StadlerFormNoahPlatform implements DynamicPlatformPlugin {
   public readonly Service: typeof Service;
   public readonly Characteristic: typeof Characteristic;
@@ -92,48 +115,12 @@ export class StadlerFormNoahPlatform implements DynamicPlatformPlugin {
     const seen = new Set<string>();
 
     for (const entry of configured) {
-      if (!entry || typeof entry.id !== 'string' || typeof entry.key !== 'string' || !entry.id || !entry.key) {
-        this.log.error('Skipping device with missing "id" or "key": %j', entry);
-        continue;
+      try {
+        this.setUpDevice(entry, seen);
+      } catch (error) {
+        // Never let one bad device take Homebridge down with it.
+        this.log.error('[%s] Skipping device, setup failed: %s', entry?.name ?? entry?.id ?? '?', (error as Error)?.message ?? error);
       }
-      const name = entry.name?.trim() || 'Stadler Form Noah';
-      const revision = Number.isInteger(entry.homekitRevision) && entry.homekitRevision! > 0 ? `:rev${entry.homekitRevision}` : '';
-      const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${entry.id}${revision}`);
-      if (seen.has(uuid)) {
-        this.log.warn('Duplicate device id %s in config, ignoring second entry', entry.id);
-        continue;
-      }
-      seen.add(uuid);
-
-      const device = new NoahDevice(
-        {
-          id: entry.id,
-          key: entry.key,
-          ip: entry.ip?.trim() || undefined,
-          version: entry.version,
-          pollIntervalSeconds: entry.pollInterval,
-          name,
-        },
-        this.log,
-      );
-      this.devices.push(device);
-
-      const existing = this.accessories.get(uuid);
-      if (existing) {
-        this.log.info('Restoring existing accessory from cache:', existing.displayName);
-        existing.context.config = entry;
-        new NoahAccessory(this, existing, device);
-        this.api.updatePlatformAccessories([existing]);
-      } else {
-        this.log.info('Adding new accessory:', name);
-        const accessory = new this.api.platformAccessory<NoahAccessoryContext>(name, uuid);
-        accessory.context.config = entry;
-        new NoahAccessory(this, accessory, device);
-        this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
-        this.accessories.set(uuid, accessory);
-      }
-
-      device.start();
     }
 
     // Remove accessories that are no longer in the config.
@@ -144,5 +131,60 @@ export class StadlerFormNoahPlatform implements DynamicPlatformPlugin {
         this.accessories.delete(uuid);
       }
     }
+  }
+
+  private setUpDevice(entry: NoahDeviceConfig, seen: Set<string>): void {
+    const name = (typeof entry?.name === 'string' && entry.name.trim()) || 'Stadler Form Noah';
+    if (!entry || typeof entry.id !== 'string' || !entry.id.trim()) {
+      this.log.error('Skipping device with missing "id": %j', entry);
+      return;
+    }
+    const id = entry.id.trim();
+    const revision = Number.isInteger(entry.homekitRevision) && entry.homekitRevision! > 0 ? `:rev${entry.homekitRevision}` : '';
+    // Keep the raw id in the UUID so existing accessories keep their identity.
+    const uuid = this.api.hap.uuid.generate(`${PLUGIN_NAME}:${entry.id}${revision}`);
+    if (seen.has(uuid)) {
+      this.log.warn('Duplicate device id %s in config, ignoring second entry', id);
+      return;
+    }
+    // Mark the device as configured before validating the rest, so a typo in the key doesn't
+    // remove a cached accessory (and the user's rooms and automations) from HomeKit.
+    seen.add(uuid);
+
+    const problem = validateDeviceConfig(entry);
+    if (problem) {
+      this.log.error('[%s] Skipping device: %s. Check the device settings in the plugin config.', name, problem);
+      return;
+    }
+
+    const device = new NoahDevice(
+      {
+        id,
+        key: entry.key.trim(),
+        ip: entry.ip?.trim() || undefined,
+        version: entry.version,
+        pollIntervalSeconds: entry.pollInterval,
+        name,
+      },
+      this.log,
+    );
+    this.devices.push(device);
+
+    const existing = this.accessories.get(uuid);
+    if (existing) {
+      this.log.info('Restoring existing accessory from cache:', existing.displayName);
+      existing.context.config = entry;
+      new NoahAccessory(this, existing, device);
+      this.api.updatePlatformAccessories([existing]);
+    } else {
+      this.log.info('Adding new accessory:', name);
+      const accessory = new this.api.platformAccessory<NoahAccessoryContext>(name, uuid);
+      accessory.context.config = entry;
+      new NoahAccessory(this, accessory, device);
+      this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
+      this.accessories.set(uuid, accessory);
+    }
+
+    device.start();
   }
 }

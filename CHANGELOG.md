@@ -6,6 +6,20 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-17
+
+### Fixed
+
+- Homebridge no longer crashes at startup when a device's local key is not 16 characters. The
+  device is skipped with an error in the log instead, and any other devices still start. A device
+  whose setup fails for any other reason is skipped the same way.
+- A mistyped local key no longer removes that humidifier from HomeKit, so its room, scenes and
+  automations survive until the key is corrected.
+
+### Changed
+
+- The Homebridge UI now flags a local key that is not exactly 16 characters.
+
 ## [0.1.8] - 2026-12-17
 
 ### Fixed
@@ -61,7 +75,8 @@ First public release on npm.
   30–80 % target humidity range cached from pre-release builds. If you ran a build from 0.1.2 or
   earlier, scenes and automations that reference the humidifier need to be re-created once.
 
-[Unreleased]: https://github.com/briankenwell/homebridge-stadler-form-noah/compare/v0.1.8...HEAD
+[Unreleased]: https://github.com/briankenwell/homebridge-stadler-form-noah/compare/v0.1.9...HEAD
+[0.1.9]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.9
 [0.1.8]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.8
 [0.1.7]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.7
 [0.1.6]: https://github.com/briankenwell/homebridge-stadler-form-noah/releases/tag/v0.1.6
