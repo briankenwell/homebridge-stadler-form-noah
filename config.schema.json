@@ -34,6 +34,8 @@
             "key": {
               "title": "Tuya Local Key",
               "type": "string",
+              "minLength": 16,
+              "maxLength": 16,
               "placeholder": "0123456789abcdef",
               "description": "16-character local key. Changes if you re-pair the device in the Stadler Form / Smart Life app."
             },
