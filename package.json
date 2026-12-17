@@ -32,13 +32,14 @@
     "dist",
     "config.schema.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "rimraf dist && tsc && node -e \"require('fs').writeFileSync('dist/build-stamp.json', JSON.stringify({version: require('./package.json').version, builtAt: new Date().toISOString()}))\"",
     "prepare": "npm run build",
     "lint": "eslint src test --max-warnings=0",
-    "test": "npm run build && node --test --import tsx test/",
+    "test": "npm run build && node --test --import tsx test/*.test.ts",
     "watch": "npm run build && npm link && nodemon",
     "prepublishOnly": "npm run lint && npm run build"
   },
