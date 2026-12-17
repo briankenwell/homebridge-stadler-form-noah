@@ -26,6 +26,8 @@ import {
   DISPLAY_OFF,
   DP,
   FAN_SPEED_MAX,
+  PLUGIN_VERSION,
+  toFirmwareRevision,
 } from './settings.js';
 
 /** Bump when characteristic props change so controllers drop their cached metadata. */
@@ -65,7 +67,7 @@ export class NoahAccessory {
       .setCharacteristic(Characteristic.Manufacturer, 'Stadler Form')
       .setCharacteristic(Characteristic.Model, config.model ?? 'Noah')
       .setCharacteristic(Characteristic.SerialNumber, config.id)
-      .setCharacteristic(Characteristic.FirmwareRevision, '0.1.6');
+      .setCharacteristic(Characteristic.FirmwareRevision, toFirmwareRevision(PLUGIN_VERSION));
 
     // --- Humidifier -------------------------------------------------------
     // HomeKit controllers cache characteristic metadata (min/max/step) per instance id, and

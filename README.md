@@ -179,6 +179,10 @@ npm test          # unit tests for datapoint <-> HomeKit mapping
 npm run watch     # rebuild + restart a local homebridge on change
 ```
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
 ## Acknowledgements
 
 Datapoint mapping based on the community

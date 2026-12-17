@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 /**
  * This is the name of the platform that users will use to register the plugin in the Homebridge config.json
  */
@@ -7,6 +9,18 @@ export const PLATFORM_NAME = 'StadlerFormNoah';
  * This must match the name of your plugin as defined the package.json
  */
 export const PLUGIN_NAME = 'homebridge-stadler-form-noah';
+
+/** Plugin version from package.json (resolved relative to dist/, which ships alongside it). */
+export const PLUGIN_VERSION: string = (createRequire(import.meta.url)('../package.json') as { version: string }).version;
+
+/**
+ * HomeKit's FirmwareRevision must be a plain `major.minor.patch` string, so drop any
+ * prerelease/build suffix (e.g. `0.2.0-beta.1` becomes `0.2.0`).
+ */
+export function toFirmwareRevision(version: string): string {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(version);
+  return match ? `${match[1]}.${match[2]}.${match[3]}` : '0.0.0';
+}
 
 /**
  * Tuya datapoint (DP) ids used by the Stadler Form Noah / Noah Pro.
